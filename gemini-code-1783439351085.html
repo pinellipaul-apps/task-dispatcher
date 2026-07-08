@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dispatch & Charge Équipe</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-100 font-sans h-screen flex flex-col">
+
+    <header class="bg-indigo-700 text-white px-6 py-4 shadow-md flex justify-between items-center">
+        <div>
+            <h1 class="text-xl font-bold flex items-center gap-2">
+                <i class="fa-solid fa-calendar-week"></i> Planification de la Charge Hebdomadaire
+            </h1>
+            <p class="text-xs text-indigo-200 mt-1">Glissez-déposez les tâches pour équilibrer la semaine (Base : 35h / collab)</p>
+        </div>
+        <div class="bg-indigo-800 px-4 py-2 rounded text-sm font-medium">
+            Semaine En Cours
+        </div>
+    </header>
+
+    <main class="flex-1 flex overflow-hidden p-6 gap-6">
+        
+        <section class="w-1/4 bg-white rounded-xl shadow-sm flex flex-col border border-gray-200">
+            <div class="p-4 border-b border-gray-200 bg-gray-50 rounded-t-xl flex justify-between items-center">
+                <h2 class="font-semibold text-gray-700 flex items-center gap-2">
+                    <i class="fa-solid fa-layer-group text-indigo-500"></i> Pot Commun
+                </h2>
+                <span id="backlog-count" class="bg-indigo-100 text-indigo-800 text-xs font-bold px-2.5 py-0.5 rounded-full">0</span>
+            </div>
+            <div id="backlog" class="flex-1 p-4 overflow-y-auto space-y-3" ondragover="allowDrop(event)" ondrop="drop(event, 'null')">
+                </div>
+        </section>
+
+        <section class="flex-1 grid grid-cols-3 gap-4 overflow-y-auto">
+            
+            <div class="bg-white rounded-xl shadow-sm flex flex-col border border-gray-200" ondragover="allowDrop(event)" ondrop="drop(event, 'collab_1')">
+                <div class="p-4 border-b border-gray-200 bg-gray-50 rounded-t-xl">
+                    <div class="flex justify-between items-center mb-3">
+                        <h3 class="font-bold text-gray-800 flex items-center gap-2">
+                            <div class="w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center text-sm">E</div>
+                            Emmanuel
+                        </h3>
+                        <span id="charge-text-collab_1" class="text-sm font-semibold text-gray-600">0 / 35h</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2.5">
+                        <div id="jauge-collab_1" class="bg-emerald-500 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+                <div id="collab_1" class="flex-1 p-4 space-y-3 bg-gray-50/50 min-h-[200px]"></div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm flex flex-col border border-gray-200" ondragover="allowDrop(event)" ondrop="drop(event, 'collab_2')">
+                <div class="p-4 border-b border-gray-200 bg-gray-50 rounded-t-xl">
+                    <div class="flex justify-between items-center mb-3">
+                        <h3 class="font-bold text-gray-800 flex items-center gap-2">
+                            <div class="w-8 h-8 rounded-full bg-blue-500 text-white flex items-center justify-center text-sm">P</div>
+                            Paul
+                        </h3>
+                        <span id="charge-text-collab_2" class="text-sm font-semibold text-gray-600">0 / 35h</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2.5">
+                        <div id="jauge-collab_2" class="bg-blue-500 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+                <div id="collab_2" class="flex-1 p-4 space-y-3 bg-gray-50/50 min-h-[200px]"></div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm flex flex-col border border-gray-200" ondragover="allowDrop(event)" ondrop="drop(event, 'collab_3')">
+                <div class="p-4 border-b border-gray-200 bg-gray-50 rounded-t-xl">
+                    <div class="flex justify-between items-center mb-3">
+                        <h3 class="font-bold text-gray-800 flex items-center gap-2">
+                            <div class="w-8 h-8 rounded-full bg-purple-500 text-white flex items-center justify-center text-sm">C</div>
+                            Clément
+                        </h3>
+                        <span id="charge-text-collab_3" class="text-sm font-semibold text-gray-600">0 / 35h</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2.5">
+                        <div id="jauge-collab_3" class="bg-purple-500 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+                <div id="collab_3" class="flex-1 p-4 space-y-3 bg-gray-50/50 min-h-[200px]"></div>
+            </div>
+
+        </section>
+    </main>
+
+    <script>
+        // 1. Jeu de données initiales (Mock Data)
+        let tasks = [
+            { id: "t1", title: "Mise à jour FSD - Projet Change", hours: 7, desc: "Traduction et revue des specs fonctionnelles." },
+            { id: "t2", title: "Migration Tableaux de Bord", hours: 14, desc: "Basculer les anciens rapports vers Platform Analytics." },
+            { id: "t3", title: "Audit de configuration CMDB", hours: 10, desc: "Vérification de la cohérence des CI avec l'équipe Asset." },
+            { id: "t4", title: "MCO Log de Transaction", hours: 4, desc: "Analyse des lenteurs intermittentes remises par le client." },
+            { id: "t5", title: "Correction Anomalie UI", hours: 5, desc: "Ajustement du format des décimales sur les widgets." },
+            { id: "t6", title: "Rédaction Proposition Commerciale", hours: 8, desc: "Finalisation de la réponse à l'appel d'offres santé." }
+        ].map(t => ({ ...t, assignee: 'null' })); // Toutes les tâches partent du pot commun ('null')
+
+        const MAX_HOURS = 35;
+
+        // 2. Fonction de rendu de l'interface
+        function render() {
+            // Nettoyage des zones
+            document.getElementById('backlog').innerHTML = '';
+            document.getElementById('collab_1').innerHTML = '';
+            document.getElementById('collab_2').innerHTML = '';
+            document.getElementById('collab_3').innerHTML = '';
+
+            let counts = { 'null': 0, 'collab_1': 0, 'collab_2': 0, 'collab_3': 0 };
+
+            // Distribution et affichage des tâches
+            tasks.forEach(task => {
+                counts[task.assignee]++;
+                
+                const taskCard = document.createElement('div');
+                taskCard.className = "bg-white p-3 rounded-lg shadow-sm border border-gray-200 cursor-grab active:cursor-grabbing hover:border-indigo-400 transition-colors";
+                taskCard.draggable = true;
+                taskCard.id = task.id;
+                taskCard.ondragstart = drag;
+                
+                taskCard.innerHTML = `
+                    <div class="flex justify-between items-start mb-1">
+                        <h4 class="font-medium text-sm text-gray-800">${task.title}</h4>
+                        <span class="bg-gray-100 text-gray-700 text-xs font-bold px-2 py-0.5 rounded flex items-center gap-1 shrink-0">
+                            <i class="fa-regular fa-clock text-gray-400"></i> ${task.hours}h
+                        </span>
+                    </div>
+                    <p class="text-xs text-gray-500 line-clamp-2">${task.desc}</p>
+                `;
+
+                if (task.assignee === 'null') {
+                    document.getElementById('backlog').appendChild(taskCard);
+                } else {
+                    document.getElementById(task.assignee).appendChild(taskCard);
+                }
+            });
+
+            // Mise à jour du compteur du pot commun
+            document.getElementById('backlog-count').innerText = counts['null'];
+
+            // Recalcul des jauges de charge pour chaque collaborateur
+            ['collab_1', 'collab_2', 'collab_3'].forEach(collabId => {
+                const totalHours = tasks
+                    .filter(t => t.assignee === collabId)
+                    .reduce((sum, t) => sum + t.hours, 0);
+
+                const percent = Math.min((totalHours / MAX_HOURS) * 100, 100);
+                
+                // Éléments DOM
+                const jauge = document.getElementById(`jauge-${collabId}`);
+                const text = document.getElementById(`charge-text-${collabId}`);
+                
+                // Mise à jour des textes
+                text.innerText = `${totalHours} / ${MAX_HOURS}h`;
+
+                // Logique de couleur dynamique en fonction de la charge
+                jauge.style.width = `${percent}%`;
+                jauge.className = "h-2.5 rounded-full transition-all duration-300 ";
+                
+                if (totalHours > MAX_HOURS) {
+                    jauge.classList.add("bg-red-500");
+                    text.className = "text-sm font-bold text-red-600 animate-pulse";
+                } else if (totalHours >= 28) { // Entre 80% et 100%
+                    jauge.classList.add("bg-orange-500");
+                    text.className = "text-sm font-semibold text-orange-600";
+                } else {
+                    jauge.classList.add("bg-emerald-500");
+                    text.className = "text-sm font-semibold text-gray-600";
+                }
+            });
+        }
+
+        // 3. Gestionnaires d'événements Drag & Drop HTML5
+        function drag(ev) {
+            ev.dataTransfer.setData("text/plain", ev.target.id);
+        }
+
+        function allowDrop(ev) {
+            ev.preventDefault(); // Autorise le drop sur l'élément
+        }
+
+        function drop(ev, destCollabId) {
+            ev.preventDefault();
+            const taskId = ev.dataTransfer.getData("text/plain");
+            
+            // On trouve la tâche et on met à jour son assignation
+            const task = tasks.find(t => t.id === taskId);
+            if (task) {
+                task.assignee = destCollabId;
+                render(); // On rafraîchit l'interface globale
+            }
+        }
+
+        // Premier rendu au chargement
+        render();
+    </script>
+</body>
+</html>
